@@ -4,6 +4,7 @@
 // copying the block and allocating a context on every non-nil pull. Build the
 // outer block here once. Only the synchronous render body may use the pointer.
 @implementation TruceRenderUnit
+// Subclasses must supply the renderBody getter, as TruceAUAudioUnit does in Swift.
 @dynamic renderBody;
 - (AUInternalRenderBlock)internalRenderBlock {
     TruceRenderBody render = self.renderBody;

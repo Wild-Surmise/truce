@@ -321,6 +321,7 @@ pub(crate) fn build_bundle(
             sdk_path,
             "-fobjc-arc",
             "-O2",
+            "-g",
             "-c",
         ])
         .arg(stage.join("TruceRenderUnit.m"))
