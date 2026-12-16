@@ -6,6 +6,11 @@ let au = try TruceAUAudioUnit(componentDescription: AudioComponentDescription(
     componentType: kAudioUnitType_Effect, componentSubType: 0x74737431,
     componentManufacturer: 0x54737431, componentFlags: 0, componentFlagsMask: 0))
 let gain = au.parameterTree!.allParameters[0]
+if CommandLine.arguments[1] == "borrowed-pull" {
+    check_borrowed_pull(au)
+    print("PASS borrowed-pull")
+    exit(0)
+}
 gain.value = 0.75
 var state = au.fullState!
 let mode = CommandLine.arguments[1]

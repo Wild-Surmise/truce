@@ -307,6 +307,31 @@ pub(crate) fn build_bundle(
     let shim_include = stage.clone();
     let appex_bin = appex_dir.join("AUExt");
 
+    fs_ctx::write(
+        stage.join("TruceRenderUnit.m"),
+        crate::templates::au3::RENDER_UNIT,
+    )?;
+    let render_obj = stage.join("TruceRenderUnit.o");
+    let render_status = Command::new("xcrun")
+        .args(["-sdk", target.sdk_name(), "clang"])
+        .args([
+            "-target",
+            &target_triple,
+            "-isysroot",
+            sdk_path,
+            "-fobjc-arc",
+            "-O2",
+            "-c",
+        ])
+        .arg(stage.join("TruceRenderUnit.m"))
+        .arg("-o")
+        .arg(&render_obj)
+        .status()
+        .map_err(|e| format!("clang (AU render bridge): {e}"))?;
+    if !render_status.success() {
+        return Err(format!("clang AU render bridge exited {render_status}").into());
+    }
+
     let appex_status = Command::new("xcrun")
         .args(["-sdk", target.sdk_name(), "swiftc"])
         .args([
@@ -363,6 +388,7 @@ pub(crate) fn build_bundle(
             "-o",
             path_str(&appex_bin),
             path_str(&stage.join("AudioUnitFactory.swift")),
+            path_str(&render_obj),
         ])
         .status()
         .map_err(|e| format!("swiftc (appex): {e}"))?;

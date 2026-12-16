@@ -3,6 +3,8 @@
 #import <AudioToolbox/AudioToolbox.h>
 #import <objc/message.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
 // AUAudioUnit's parameter deserializer raises NSException for incompatible
 // archives. Swift's error handling cannot catch it. Call the base implementation
 // here (not unit.fullState, which would recurse into the Swift override) so no
@@ -24,7 +26,22 @@ static inline BOOL truce_au_restore_parameter_state(
 }
 
 // Swift can't use C macros, so provide inline helpers.
-static inline uint32_t au_fourcc(const uint8_t b[4]) {
+static inline uint32_t au_fourcc(const uint8_t b[_Nonnull 4]) {
     return ((uint32_t)b[0] << 24) | ((uint32_t)b[1] << 16) |
            ((uint32_t)b[2] << 8)  | (uint32_t)b[3];
 }
+
+// The host supplies a borrowed Objective-C pull block. Keep it opaque
+// across Swift's callback boundary to avoid wrapping it on every render.
+typedef AUAudioUnitStatus (^TruceRenderBody)(
+    const AudioTimeStamp *, AUAudioFrameCount, AudioBufferList *,
+    const AURenderEvent * _Nullable, const void * _Nullable);
+@interface TruceRenderUnit : AUAudioUnit
+@property(nonatomic, readonly) TruceRenderBody renderBody;
+@end
+static inline AUAudioUnitStatus truce_pull(const void *p,
+    AudioUnitRenderActionFlags *flags, const AudioTimeStamp *ts,
+    AUAudioFrameCount count, NSInteger bus, AudioBufferList *out) {
+    return ((__bridge AURenderPullInputBlock)p)(flags, ts, count, bus, out);
+}
+NS_ASSUME_NONNULL_END
