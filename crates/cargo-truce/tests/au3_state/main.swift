@@ -37,6 +37,18 @@ if mode == "dirty" || mode == "dirty-previous-abi" {
 }
 
 let gain = au.parameterTree!.allParameters[0]
+if CommandLine.arguments[1] == "borrowed-pull" {
+    check_borrowed_pull(au)
+    print("PASS borrowed-pull")
+    exit(0)
+}
+if CommandLine.arguments[1] == "sidechain-pull" {
+    try au.allocateRenderResources()
+    check_sidechain_pull(au)
+    au.deallocateRenderResources()
+    print("PASS sidechain-pull")
+    exit(0)
+}
 gain.value = 0.75
 var state = au.fullState!
 let blob = state["truce_state"] as! Data

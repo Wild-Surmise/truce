@@ -378,6 +378,10 @@ fn write_xcode_project_files(
         templates::au3::SWIFT_SOURCE,
     )?;
     fs_ctx::write_if_changed(
+        build_dir.join("AUExt/TruceRenderUnit.m"),
+        templates::au3::RENDER_UNIT,
+    )?;
+    fs_ctx::write_if_changed(
         build_dir.join("AUExt/BridgingHeader.h"),
         templates::au3::BRIDGING_HEADER,
     )?;
@@ -875,11 +879,13 @@ fn generate_pbxproj(
 		AA000011 = {{isa = PBXFileReference; path = "App/Info.plist"; sourceTree = SOURCE_ROOT;}};
 		AA000012 = {{isa = PBXFileReference; path = "App/App.entitlements"; sourceTree = SOURCE_ROOT;}};
 		AA000020 = {{isa = PBXBuildFile; fileRef = AA000010;}};
-		BB000001 = {{isa = PBXGroup; children = (BB000010, BB000011, BB000012, BB000013); name = AUExt; sourceTree = "<group>";}};
+		BB000001 = {{isa = PBXGroup; children = (BB000010, BB000011, BB000012, BB000013, BB000014); name = AUExt; sourceTree = "<group>";}};
 		BB000010 = {{isa = PBXFileReference; path = "AUExt/AudioUnitFactory.swift"; sourceTree = SOURCE_ROOT;}};
 		BB000011 = {{isa = PBXFileReference; path = "AUExt/Info.plist"; sourceTree = SOURCE_ROOT;}};
 		BB000012 = {{isa = PBXFileReference; path = "AUExt/AUExt.entitlements"; sourceTree = SOURCE_ROOT;}};
 		BB000013 = {{isa = PBXFileReference; path = "AUExt/BridgingHeader.h"; sourceTree = SOURCE_ROOT;}};
+		BB000014 = {{isa = PBXFileReference; path = "AUExt/TruceRenderUnit.m"; sourceTree = SOURCE_ROOT;}};
+		BB000021 = {{isa = PBXBuildFile; fileRef = BB000014;}};
 		BB000020 = {{isa = PBXBuildFile; fileRef = BB000010;}};
 		CC000001 = {{isa = PBXFileReference; explicitFileType = wrapper.application; path = "TruceAUv3.app"; sourceTree = BUILT_PRODUCTS_DIR;}};
 		CC000002 = {{isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = "AUExt.appex"; sourceTree = BUILT_PRODUCTS_DIR;}};
@@ -894,7 +900,7 @@ fn generate_pbxproj(
 		EE000012 = {{isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFAudio.framework; path = System/Library/Frameworks/AVFAudio.framework; sourceTree = SDKROOT;}};
 		EE000020 = {{isa = PBXFrameworksBuildPhase; files = (EE000001, EE000002, EE000003);}};
 		FF000001 = {{isa = PBXSourcesBuildPhase; files = (AA000020,);}};
-		FF000002 = {{isa = PBXSourcesBuildPhase; files = (BB000020,);}};
+		FF000002 = {{isa = PBXSourcesBuildPhase; files = (BB000020, BB000021,);}};
 		GG000010 = {{isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT;}};
 		GG000020 = {{isa = PBXBuildFile; fileRef = GG000010;}};
 		FF000003 = {{isa = PBXFrameworksBuildPhase; files = (GG000020,);}};
@@ -950,6 +956,7 @@ fn generate_pbxproj(
 				SWIFT_VERSION = 5.0;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "AUExt/BridgingHeader.h";
 				HEADER_SEARCH_PATHS = "{shim_dir}";
 				FRAMEWORK_SEARCH_PATHS = "{fw_search}";

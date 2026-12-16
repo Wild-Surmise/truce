@@ -165,7 +165,7 @@ func truceAudioFormat(sampleRate: Double, channels: AVAudioChannelCount) -> AVAu
 
 // MARK: - AUAudioUnit subclass
 
-class TruceAUAudioUnit: AUAudioUnit {
+class TruceAUAudioUnit: TruceRenderUnit {
     private(set) var rustCtx: UnsafeMutableRawPointer?
     /// Set to true during GUI→host param sync to prevent observer feedback.
     var isSyncingToHost = false
@@ -463,7 +463,7 @@ class TruceAUAudioUnit: AUAudioUnit {
         numIn: UInt32, numOut: UInt32,
         timestamp: UnsafePointer<AudioTimeStamp>, frameCount: UInt32,
         outputData: UnsafeMutablePointer<AudioBufferList>,
-        events: UnsafePointer<AURenderEvent>?, pull: AURenderPullInputBlock?,
+        events: UnsafePointer<AURenderEvent>?, pull: UnsafeRawPointer?,
         inPtrs: UnsafeMutablePointer<UnsafePointer<Float>?>,
         outPtrs: UnsafeMutablePointer<UnsafeMutablePointer<Float>?>,
         midiBuf: UnsafeMutablePointer<AuMidiEvent>,
@@ -510,11 +510,11 @@ class TruceAUAudioUnit: AUAudioUnit {
                         mData: UnsafeMutableRawPointer(
                             mainInScratch.advanced(by: c * scMaxFrames)))
                 }
-                let s = pull(&f, timestamp, frameCount, 0, mainInABL.unsafeMutablePointer)
+                let s = truce_pull(pull, &f, timestamp, frameCount, 0, mainInABL.unsafeMutablePointer)
                 if s != noErr { return s }
             } else {
                 // numIn <= numOut: zero-copy in-place pull into the output ABL.
-                let s = pull(&f, timestamp, frameCount, 0, outputData)
+                let s = truce_pull(pull, &f, timestamp, frameCount, 0, outputData)
                 if s != noErr { return s }
             }
         }
@@ -620,7 +620,7 @@ class TruceAUAudioUnit: AUAudioUnit {
                     mData: UnsafeMutableRawPointer(scScratch.advanced(by: c * scMaxFrames)))
             }
             var f = AudioUnitRenderActionFlags()
-            let s = pull(&f, timestamp, frameCount, 1, scABL.unsafeMutablePointer)
+            let s = truce_pull(pull, &f, timestamp, frameCount, 1, scABL.unsafeMutablePointer)
             if s != noErr {
                 for c in 0..<scCh {
                     memset(scScratch.advanced(by: c * scMaxFrames), 0,
@@ -801,7 +801,7 @@ class TruceAUAudioUnit: AUAudioUnit {
         return noErr
     }
 
-    override var internalRenderBlock: AUInternalRenderBlock {
+    override var renderBody: TruceRenderBody {
         let ctx = rustCtx!
         let cb = g_callbacks!
         // Widths from the NEGOTIATED bus formats, not the descriptor's first
@@ -898,7 +898,7 @@ class TruceAUAudioUnit: AUAudioUnit {
             hostWantsMidi1 = false
         }
 
-        return { _, timestamp, frameCount, _, outputData, events, pull in
+        return { timestamp, frameCount, outputData, events, pull in
             return TruceAUAudioUnit.render(
                 ctx: ctx, cb: cb, numIn: numIn, numOut: numOut,
                 timestamp: timestamp, frameCount: frameCount,
